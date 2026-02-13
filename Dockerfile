@@ -8,17 +8,24 @@ RUN go mod download
 
 COPY . .
 
-RUN CGO_ENABLED=0 GOOS=linux go build -o ssh-portfolio .
+# Build as a static binary
+RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o ssh-portfolio .
 
 # Final stage
 FROM alpine:latest
 
 WORKDIR /app
 
+# Install ca-certificates in case the app drives external https requests
+RUN apk --no-cache add ca-certificates
+
 COPY --from=builder /app/ssh-portfolio .
-# Copy SSH host key if you have a persistent one, or let the app generate one on startup
-# COPY .ssh/term_info_ed25519 .ssh/term_info_ed25519
 
-EXPOSE 23234
+# Create a directory for keys to be persisted
+RUN mkdir /app/.ssh && chmod 700 /app/.ssh
 
+# Expose the port defined in main.go
+EXPOSE 8301
+
+# Run the binary
 CMD ["./ssh-portfolio"]

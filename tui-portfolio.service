@@ -1,0 +1,16 @@
+[Unit]
+Description=TUI Portfolio SSH Server
+After=network.target
+
+[Service]
+# Usage:
+# 1. Place binary in ~/tui-portfolio/ssh-portfolio
+# 2. This config uses %h to represent your home directory automatically.
+WorkingDirectory=%h/tui-portfolio
+ExecStart=%h/tui-portfolio/ssh-portfolio
+Restart=always
+RestartSec=5
+Environment=PORT=8301
+
+[Install]
+WantedBy=multi-user.target

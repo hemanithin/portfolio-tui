@@ -1,0 +1,18 @@
+services:
+  tui-portfolio:
+    build: .
+    image: tui-portfolio:latest
+    container_name: tui_portfolio
+    ports:
+      - "8301:8301"
+    volumes:
+      # Persist the generated host keys so users don't get "WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED"
+      # when you redeploy.
+      - ./ssh_keys:/app/.ssh
+    restart: unless-stopped
+    networks:
+      - tui_net
+
+networks:
+  tui_net:
+    driver: bridge
