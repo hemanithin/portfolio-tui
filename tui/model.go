@@ -12,9 +12,18 @@ import (
 
 // Styles
 var (
-	subtle    = lipgloss.AdaptiveColor{Light: "#D9DCCF", Dark: "#383838"}
-	highlight = lipgloss.AdaptiveColor{Light: "#874BFD", Dark: "#7D56F4"}
-	special   = lipgloss.AdaptiveColor{Light: "#43BF6D", Dark: "#73F59F"}
+	// Catppuccin Mocha Palette
+	mochaBase      = lipgloss.Color("#1e1e2e")
+	mochaText      = lipgloss.Color("#cdd6f4")
+	mochaMauve     = lipgloss.Color("#cba6f7")
+	mochaGreen     = lipgloss.Color("#a6e3a1")
+	mochaSapphire  = lipgloss.Color("#74c7ec")
+	mochaOverlay0  = lipgloss.Color("#6c7086")
+
+	subtle    = mochaOverlay0
+	highlight = mochaMauve
+	special   = mochaGreen
+	info      = mochaSapphire
 
 	listHeader = lipgloss.NewStyle().
 			BorderStyle(lipgloss.NormalBorder()).
@@ -142,6 +151,12 @@ func (m model) View() string {
 	row = lipgloss.JoinHorizontal(lipgloss.Bottom, row, gap)
 	doc.WriteString(row + "\n\n")
 
+	// Help / Navigation Footer
+	footer := lipgloss.NewStyle().
+		Foreground(subtle).
+		MarginTop(1).
+		Render("←/→: navigate • q: quit")
+
 	// Content
 	content := ""
 	switch m.ActiveTab {
@@ -156,19 +171,51 @@ func (m model) View() string {
 	}
 
 	doc.WriteString(content)
+	doc.WriteString("\n" + footer)
 
 	return docStyle.Render(doc.String())
 }
 
 func (m model) renderAbout() string {
 	var s strings.Builder
-	s.WriteString(lipgloss.NewStyle().Foreground(highlight).Bold(true).Render("Hello, I'm "+m.User.Name) + "\n\n")
-	s.WriteString(m.User.Bio + "\n\n")
 
-	s.WriteString(lipgloss.NewStyle().Bold(true).Render("Connect:") + "\n")
+	// ASCII Banner
+	banner := `
+ ██╗  ██╗███████╗███╗   ███╗ █████╗ ███╗   ██╗██╗████████╗██╗  ██╗██╗███╗   ██╗
+ ██║  ██║██╔════╝████╗ ████║██╔══██╗████╗  ██║██║╚══██╔══╝██║  ██║██║████╗  ██║
+ ███████║█████╗  ██╔████╔██║███████║██╔██╗ ██║██║   ██║   ███████║██║██╔██╗ ██║
+ ██╔══██║██╔══╝  ██║╚██╔╝██║██╔══██║██║╚██╗██║██║   ██║   ██╔══██║██║██║╚██╗██║
+ ██║  ██║███████╗██║ ╚═╝ ██║██║  ██║██║ ╚████║██║   ██║   ██║  ██║██║██║ ╚████║
+ ╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═╝   ╚═╝   ╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝
+`
+	s.WriteString(lipgloss.NewStyle().Foreground(highlight).Render(banner) + "\n")
+
+	// Taglines / Subtitle
+	tagline := lipgloss.NewStyle().
+		Foreground(info).
+		Italic(true).
+		Bold(true).
+		MarginLeft(13).
+		Render("Full Stack Developer & AI Enthusiast")
+	s.WriteString(tagline + "\n\n")
+
+	// Bio Section
+	bio := lipgloss.NewStyle().
+		Width(60).
+		MarginLeft(8).
+		Render(fmt.Sprintf("Hi, I am %s!\n%s", m.User.Name, m.User.Bio))
+	s.WriteString(bio + "\n\n")
+
+	// Socials Section
+	s.WriteString(lipgloss.NewStyle().Bold(true).Foreground(special).MarginLeft(8).Render("Connect with me:") + "\n")
 	for _, social := range m.User.Socials {
-		s.WriteString(fmt.Sprintf("%s: %s\n", social.Platform, social.URL))
+		display := social.Display
+		if display == "" {
+			display = social.URL
+		}
+		s.WriteString(fmt.Sprintf("%s  %s: %s\n", strings.Repeat(" ", 8), lipgloss.NewStyle().Foreground(info).Render(social.Platform), display))
 	}
+
 	return s.String()
 }
 
